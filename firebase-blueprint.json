@@ -1,0 +1,262 @@
+{
+  "entities": {
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Per-user reading appearance and browser TTS playback preferences.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "sepia", "dark"],
+          "description": "Reading color theme."
+        },
+        "fontFamily": {
+          "type": "string",
+          "enum": ["serif", "sans"],
+          "description": "Body typography preference."
+        },
+        "fontSize": {
+          "type": "number",
+          "description": "Font size in px (15 to 26)."
+        },
+        "lineHeight": {
+          "type": "number",
+          "description": "Line height multiplier (1.5 to 2.3)."
+        },
+        "voiceURI": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Preferred Web Speech API voiceURI."
+        },
+        "rate": {
+          "type": "number",
+          "description": "Playback rate multiplier (0.5 to 2.5)."
+        },
+        "pitch": {
+          "type": "number",
+          "description": "Voice pitch multiplier (0.5 to 1.5)."
+        },
+        "autoScroll": {
+          "type": "boolean",
+          "description": "Whether the reader auto-scrolls to the currently spoken sentence."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when settings were created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when settings were last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "theme",
+        "fontFamily",
+        "fontSize",
+        "lineHeight",
+        "voiceURI",
+        "rate",
+        "pitch",
+        "autoScroll",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Book": {
+      "title": "Book",
+      "description": "An uploaded or built-in text e-book stored in the user's personal library.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique book identifier."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the book owner."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Display title of the e-book."
+        },
+        "author": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Author or source label."
+        },
+        "format": {
+          "type": "string",
+          "enum": ["txt", "md"],
+          "description": "Source file format."
+        },
+        "totalChars": {
+          "type": "number",
+          "description": "Total character count."
+        },
+        "totalSentences": {
+          "type": "number",
+          "description": "Total parsed sentence count."
+        },
+        "chapterCount": {
+          "type": "number",
+          "description": "Number of detected chapters."
+        },
+        "lastSentenceIndex": {
+          "type": "number",
+          "description": "Zero-based index of the last spoken/read sentence."
+        },
+        "progressPercent": {
+          "type": "number",
+          "description": "Completion percentage from 0 to 100."
+        },
+        "hasCloudContent": {
+          "type": "boolean",
+          "description": "Whether rawText is stored in Firestore for cross-device reading."
+        },
+        "rawText": {
+          "type": "string",
+          "maxLength": 350000,
+          "description": "Optional synced raw text content (stored when under 350,000 characters)."
+        },
+        "isSample": {
+          "type": "boolean",
+          "description": "Whether this book is one of the built-in public domain samples."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when book was added."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when book metadata or progress was updated."
+        },
+        "lastReadAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when book was last opened or listened to."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "author",
+        "format",
+        "totalChars",
+        "totalSentences",
+        "chapterCount",
+        "lastSentenceIndex",
+        "progressPercent",
+        "hasCloudContent",
+        "rawText",
+        "isSample",
+        "createdAt",
+        "updatedAt",
+        "lastReadAt"
+      ]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "A saved sentence location and optional note within a user's book.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique bookmark identifier."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the bookmark owner."
+        },
+        "bookId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent book identifier."
+        },
+        "chapterTitle": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Chapter heading where the bookmark was saved."
+        },
+        "sentenceIndex": {
+          "type": "number",
+          "description": "Zero-based sentence index in the book."
+        },
+        "excerpt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Short excerpt of the bookmarked sentence."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional user memo attached to the bookmark."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when bookmark was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when bookmark was last edited."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "bookId",
+        "chapterTitle",
+        "sentenceIndex",
+        "excerpt",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Per-user reader appearance and browser voice settings."
+    },
+    "/users/{userId}/books/{bookId}": {
+      "schema": { "$ref": "#/entities/Book" },
+      "description": "Personal library e-books, reading progress, and optional synced text."
+    },
+    "/users/{userId}/books/{bookId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/Bookmark" },
+      "description": "Bookmarks saved inside a specific book."
+    }
+  }
+}

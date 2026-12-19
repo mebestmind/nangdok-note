@@ -1,0 +1,49 @@
+# Managed by Wayline (Wayline 「프로그램 등록」이 만든 파일)
+# main 브랜치에 push하면 자동으로 빌드해서 GitHub Pages(gh-pages 브랜치)에 배포합니다.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-gh-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 소스 받기
+        uses: actions/checkout@v7
+
+      - name: Bun 준비
+        uses: oven-sh/setup-bun@v2
+
+      - name: 의존성 설치
+        run: bun install --frozen-lockfile
+
+      - name: 타입 검사
+        run: bun run lint
+
+      - name: 빌드
+        run: bun run build
+        env:
+          VITE_STATIC_DEPLOY: 'true'
+
+      - name: 배포 정보 기록 (version.json)
+        run: |
+          echo "{\"commit\":\"${GITHUB_SHA}\",\"builtAt\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"runId\":\"${GITHUB_RUN_ID}\"}" > dist/version.json
+          cat dist/version.json
+
+      - name: gh-pages 브랜치에 배포
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          commit_message: deploy
